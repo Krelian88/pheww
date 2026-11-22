@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://dgnl6nlbvdk8f"]
 
 [ext_resource type="Script" uid="uid://dd5c2t6wneqoy" path="res://weapons/bullet/bullet.gd" id="1_k7h5k"]
-[ext_resource type="AudioStream" uid="uid://vc3lhs6p527l" path="res://audio/sfx/target_hit.mp3" id="3_jm66p"]
 [ext_resource type="Texture2D" uid="uid://b3ejde18kavai" path="res://weapons/bullet/bullet_02_spritesheet.png" id="3_sj187"]
 [ext_resource type="Texture2D" uid="uid://cjsvml6d6elum" path="res://weapons/bullet/rapid_shot_bullet.png" id="4_kt36j"]
 [ext_resource type="Texture2D" uid="uid://c7ao5irtwtyty" path="res://weapons/bullet/triple_shot_bullet.png" id="4_sj187"]
@@ -128,13 +127,10 @@ animations = [{
 }]
 
 [node name="Bullet" type="Area2D" unique_id=1154833884 groups=["Bullet"]]
-collision_layer = 2
-collision_mask = 2
+z_index = 1
+collision_layer = 32
+collision_mask = 20
 script = ExtResource("1_k7h5k")
-
-[node name="HitTargetSfx" type="AudioStreamPlayer" parent="." unique_id=806102998]
-stream = ExtResource("3_jm66p")
-bus = &"SFX"
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1963637128]
 texture_filter = 1

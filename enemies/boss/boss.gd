@@ -83,6 +83,9 @@ func _die() -> void:
 	_is_dead = true
 	velocity = Vector2.ZERO
 	is_entering = true
+	remove_from_group("Enemies")
+	$FeetShape.set_deferred("disabled", true)
+	$Hurtbox/CollisionShape2D.set_deferred("disabled", true)
 	if shoot_timer:
 		shoot_timer.stop()
 	if charge_timer:
@@ -95,7 +98,7 @@ func _die() -> void:
 	boss_die_sound.play()
 	await death_anim.animation_finished
 	died.emit()
-	queue_free()
+	# No queue_free(): the corpse stays on its last frame until the scene changes.
 
 
 func _flash_damage() -> void:

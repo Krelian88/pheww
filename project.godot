@@ -111,6 +111,18 @@ Fire={
 ]
 }
 
+[layer_names]
+
+2d_physics/layer_1="world"
+2d_physics/layer_2="player"
+2d_physics/layer_3="enemies"
+2d_physics/layer_4="player_hurtbox"
+2d_physics/layer_5="enemy_hurtbox"
+2d_physics/layer_6="player_hitbox"
+2d_physics/layer_7="enemy_hitbox"
+2d_physics/layer_8="pickups"
+2d_physics/layer_9="boss"
+
 [physics]
 
 3d/physics_engine="Jolt Physics"

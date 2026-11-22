@@ -193,7 +193,6 @@ func _on_spawn_timer_timeout() -> void:
 		var pool: Array = SEGMENT_ENEMY_POOLS[current_segment]
 		var scene: PackedScene = enemy_scenes[pool[randi() % pool.size()]]
 		var new_enemy: EnemyBase = scene.instantiate()
-		new_enemy.collision_mask = 0
 		var spawn_offset := Vector2(randf_range(-25, 25), randf_range(-15, 15))
 		new_enemy.position = entry["from"] + spawn_offset
 		new_enemy.is_entering = true

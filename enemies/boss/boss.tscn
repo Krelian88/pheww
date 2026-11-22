@@ -6,7 +6,7 @@
 [ext_resource type="AudioStream" uid="uid://hdf4tti7xa64" path="res://audio/sfx/boss_die_sound.mp3" id="4_lcnog"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bv8a7"]
-size = Vector2(268, 265)
+size = Vector2(180, 36)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_lcnog"]
 atlas = ExtResource("3_46auw")
@@ -44,31 +44,45 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jq2g6"]
+size = Vector2(268, 265)
+
 [node name="Boss" type="CharacterBody2D" unique_id=1314417932]
-collision_layer = 2
-collision_mask = 2
+y_sort_enabled = true
+collision_layer = 260
+collision_mask = 4
 script = ExtResource("1_bv8a7")
-MAX_HEALTH = null
-SPEED_PHASE_1 = null
-SPEED_PHASE_2 = null
-CHARGE_SPEED = null
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1821781409]
+position = Vector2(0, 123)
 scale = Vector2(1.2812499, 1.2812499)
 texture = ExtResource("2_bv8a7")
+offset = Vector2(0, -96)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2123075259]
-position = Vector2(2, 5.5)
+[node name="FeetShape" type="CollisionShape2D" parent="." unique_id=2123075259]
+position = Vector2(2, 123)
 shape = SubResource("RectangleShape2D_bv8a7")
 
 [node name="DeathAnim" type="AnimatedSprite2D" parent="." unique_id=850288187]
 visible = false
+position = Vector2(0, 123)
 scale = Vector2(1.2421876, 1.2421873)
 sprite_frames = SubResource("SpriteFrames_hrqh5")
 animation = &"die"
 frame = 3
 frame_progress = 1.0
+offset = Vector2(0, -99)
 
 [node name="DieSfx" type="AudioStreamPlayer" parent="." unique_id=1640727967]
 stream = ExtResource("4_lcnog")
 bus = &"SFX"
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=2050852379]
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=2066598180]
+position = Vector2(2, 5.5)
+shape = SubResource("RectangleShape2D_jq2g6")
+debug_color = Color(0.70741934, 0.62267035, 0.31345823, 0.41960785)

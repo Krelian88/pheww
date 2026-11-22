@@ -22,6 +22,8 @@ animations = [{
 radius = 16.0
 
 [node name="PowerupHp" type="Area2D" unique_id=655657752]
+collision_layer = 128
+collision_mask = 2
 script = ExtResource("1_tos1a")
 type = 2
 

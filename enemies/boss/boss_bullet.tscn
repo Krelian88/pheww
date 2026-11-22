@@ -62,7 +62,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_764oe")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 9.0
 }]
@@ -71,6 +71,9 @@ animations = [{
 radius = 15.291441
 
 [node name="BossBullet" type="Area2D" unique_id=1348078768]
+z_index = 1
+collision_layer = 64
+collision_mask = 2
 script = ExtResource("1_isu8q")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1059803241]

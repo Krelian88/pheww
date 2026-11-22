@@ -55,7 +55,6 @@ func _try_drop_powerup() -> void:
 
 
 func _ready() -> void:
-	collision_mask = 0
 	$Sprite2D.visible = false
 	walk_anim.visible = true
 	walk_anim.play("walk")

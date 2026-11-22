@@ -19,7 +19,7 @@ size = Vector2(33, 42)
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_58ae2"]
 radius = 20.0
-height = 92.0
+height = 100.0
 
 [sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_ivevv"]
 blend_mode = 1
@@ -128,7 +128,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_c40dt")
 }],
-"loop": true,
+"loop": 1,
 "name": &"run_up",
 "speed": 5.0
 }]
@@ -164,12 +164,14 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_2sr8w")
 }],
-"loop": false,
+"loop": 0,
 "name": &"die",
 "speed": 7.0
 }]
 
 [node name="Player" type="CharacterBody2D" unique_id=1179958325]
+collision_layer = 2
+collision_mask = 257
 script = ExtResource("1_y8w33")
 max_triple_ammo = 25
 grenades_per_pickup = 3
@@ -191,10 +193,10 @@ position = Vector2(11, -5)
 
 [node name="Hitbox" type="Area2D" parent="." unique_id=1820081448]
 collision_layer = 0
-collision_mask = 2
+collision_mask = 4
 
 [node name="HitboxShape" type="CollisionShape2D" parent="Hitbox" unique_id=339642195]
-position = Vector2(-1, 1)
+position = Vector2(-1, 5)
 shape = SubResource("CapsuleShape2D_58ae2")
 
 [node name="InvincibilityTimer" type="Timer" parent="." unique_id=1336789900]

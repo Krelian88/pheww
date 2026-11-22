@@ -12,9 +12,15 @@ func _ready() -> void:
 	anim.play("explode")
 	anim.animation_finished.connect(_on_animation_finished)
 	await get_tree().physics_frame
+	var targets: Array[Node] = []
 	for body: Node2D in get_overlapping_bodies():
 		if body.is_in_group("Enemies"):
-			body.take_damage(damage)
+			targets.append(body)
+	for area: Area2D in get_overlapping_areas():
+		if area.owner is Boss and not targets.has(area.owner):
+			targets.append(area.owner)
+	for target: Node in targets:
+		target.take_damage(damage)
 
 
 func _on_animation_finished() -> void:
