@@ -60,6 +60,10 @@ folder_colors={
 "res://weapons/": "teal"
 }
 
+[godot_mcp_pro]
+
+require_connection_token=true
+
 [gui_transitions]
 
 config/default/auto_start=true

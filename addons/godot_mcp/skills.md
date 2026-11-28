@@ -6,7 +6,7 @@
 
 ## What is Godot MCP Pro?
 
-You have access to 169 MCP tools that connect directly to the Godot 4 editor. You can create scenes, write scripts, simulate player input, inspect running games, and more — all without the user leaving this conversation. Every change goes through Godot's UndoRedo system, so the user can always Ctrl+Z.
+You have access to 190 MCP tools that connect directly to the Godot 4 editor. You can create scenes, write scripts, simulate player input, inspect running games, and more — all without the user leaving this conversation. Every change goes through Godot's UndoRedo system, so the user can always Ctrl+Z.
 
 ## Essential Workflows
 
@@ -53,6 +53,8 @@ setup_camera_3d      → camera with optional SpringArm3D for third-person
 set_material_3d      → PBR materials (albedo, metallic, roughness, emission)
 setup_collision      → add collision shapes to physics bodies
 setup_physics_body   → configure mass, friction, gravity
+get_gridmap_info     → inspect a GridMap: MeshLibrary, used-cell bounds, per-item counts (filter cells by item/bounds)
+add_trail_3d         → add a Trail3D ribbon drawn behind a moving object — sword swings, projectiles (Godot 4.8+)
 ```
 
 ### 4. Write & Edit Scripts
@@ -65,6 +67,8 @@ edit_script    → modify existing scripts
   - Use `insert_at_line` + `text` for inserting code
 validate_script → check for syntax errors without running
 read_script    → read current content before editing
+reload_open_scripts → reload open script tabs from disk after external edits (Godot 4.7+; tabs with unsaved edits are kept)
+close_script   → close a script tab (Godot 4.7+; refuses unsaved edits unless discard_unsaved=true)
 ```
 
 ### 5. Playtest & Debug
@@ -118,6 +122,8 @@ set_theme_color   → change font_color, etc.
 set_theme_font_size → adjust text size
 set_theme_stylebox  → backgrounds, borders, rounded corners
 connect_signal    → wire up button pressed, value_changed, etc.
+add_virtual_joystick → on-screen touch joystick that presses input actions (Godot 4.7+; enable input_devices/pointing/emulate_touch_from_mouse to test with a mouse)
+set_theme_sound   → set or remove a theme sound override on a Control: pressed_sound, hover_sound, focus_sound, … (Godot 4.8+)
 ```
 
 ### 8. TileMap
@@ -202,6 +208,8 @@ After creating or significantly modifying scripts, use `reload_project` to ensur
 ### Save Frequently
 Call `save_scene` after making significant changes. Unsaved changes can be lost if the editor reloads.
 
+Before editing files that are open in the editor, or when finishing a task, call `get_unsaved_state` to see what is unsaved, then `save_all` to save every open scene and modified script buffer. On Godot 4.5/4.6 the unsaved lists are `null` (unknown, not "all saved") and only scenes are saved; scenes that were never saved need `save_scene` with a path.
+
 ## Analysis & Debugging Tools
 
 When something goes wrong, use these tools to investigate:
@@ -214,6 +222,7 @@ analyze_signal_flow        → visualize signal connections
 detect_circular_dependencies → find circular script/scene references
 find_unused_resources      → clean up unused files
 get_performance_monitors   → FPS, memory, draw calls, physics stats
+show_editor_dock           → bring an editor dock or main screen to the front (2D, 3D, Script, Output, …); call without a name to list them (docks other than main screens need Godot 4.6+)
 ```
 
 ## Testing & QA
@@ -224,6 +233,7 @@ assert_node_state   → verify node properties match expected values
 assert_screen_text  → verify text is displayed on screen
 compare_screenshots → visual regression testing (use file paths, not base64)
 run_stress_test     → spawn many nodes to test performance
+set_game_speed      → set Engine.time_scale while playing: 0.25 = slow motion for capture_frames, 4 = fast-forward long waits
 ```
 
 ## Advanced Patterns
@@ -256,6 +266,7 @@ create_animation_tree           → set up AnimationTree with state machine or b
 add_state_machine_state         → add states (idle, walk, run, jump)
 add_state_machine_transition    → define transitions between states
 set_tree_parameter              → control blend parameters
+setup_ik_modifier               → add an IK modifier (TwoBoneIK3D, CCDIK3D, FABRIK3D, …) to a Skeleton3D (Godot 4.6+)
 ```
 
 ### Code-to-Inspector Migration

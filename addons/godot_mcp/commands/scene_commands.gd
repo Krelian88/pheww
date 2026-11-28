@@ -26,7 +26,7 @@ func _get_scene_tree(params: Dictionary) -> Dictionary:
 		return error_no_scene()
 
 	var max_depth: int = optional_int(params, "max_depth", -1)
-	var tree := NodeUtils.get_node_tree(root, max_depth)
+	var tree := NodeUtils.get_node_tree(root, root, max_depth)
 	return success({"scene_path": root.scene_file_path, "tree": tree})
 
 
@@ -54,15 +54,35 @@ func _create_scene(params: Dictionary) -> Dictionary:
 		return result[1]
 	var path: String = result[0]
 
+	var guard := guard_offline_scene_save(path)
+	if not guard.is_empty():
+		return guard
+
 	var root_type: String = optional_string(params, "root_type", "Node2D")
 	var root_name: String = optional_string(params, "root_name", "")
 
 	# Validate root type exists
 	if not ClassDB.class_exists(root_type):
 		return error_invalid_params("Unknown node type: %s" % root_type)
+	# class_exists() is true for Resources and abstract classes too. Assigning
+	# either into a typed Node local raises — which aborts the handler and
+	# leaves the caller with no response at all.
+	if not ClassDB.is_parent_class(root_type, "Node"):
+		return error_invalid_params("'%s' is not a Node type, so it cannot be a scene root" % root_type)
+	if not ClassDB.can_instantiate(root_type):
+		return error_invalid_params("'%s' is abstract and cannot be instantiated" % root_type)
+
+	var force: bool = optional_bool(params, "force", false)
+	if not force and FileAccess.file_exists(path):
+		return error_conflict(
+			"Scene '%s' already exists" % path,
+			{"path": path, "suggestion": "Pass force=true to overwrite it, or choose another path."}
+		)
 
 	# Create the scene
 	var root: Node = ClassDB.instantiate(root_type)
+	if root == null:
+		return error_internal("Could not instantiate '%s'" % root_type)
 	if root_name.is_empty():
 		root_name = path.get_file().get_basename()
 	root.name = root_name
@@ -84,7 +104,7 @@ func _create_scene(params: Dictionary) -> Dictionary:
 		return error_internal("Failed to save scene: %s" % error_string(err))
 
 	# Refresh filesystem
-	get_editor().get_resource_filesystem().scan()
+	EditorInterface.get_resource_filesystem().scan()
 
 	return success({"path": path, "root_type": root_type, "root_name": root_name})
 
@@ -98,7 +118,7 @@ func _open_scene(params: Dictionary) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return error_not_found("Scene file '%s'" % path)
 
-	get_editor().open_scene_from_path(path)
+	EditorInterface.open_scene_from_path(path)
 	return success({"path": path, "opened": true})
 
 
@@ -111,6 +131,20 @@ func _delete_scene(params: Dictionary) -> Dictionary:
 	if not FileAccess.file_exists(path):
 		return error_not_found("Scene file '%s'" % path)
 
+	# The tool is delete_scene, but nothing checked that the target was one —
+	# a mistyped path would permanently delete a script, an image, or
+	# project.godot, with no undo.
+	if not is_scene_resource_path(path):
+		return error_invalid_params(
+			"'%s' is not a scene file (.tscn or .scn). delete_scene will not delete other files." % path
+		)
+
+	if is_scene_path_open(path):
+		return error_conflict(
+			"Refusing to delete '%s' while it is open in the editor" % normalize_project_path(path),
+			{"suggestion": "Close the scene tab first."}
+		)
+
 	var err := DirAccess.remove_absolute(path)
 	if err != OK:
 		return error_internal("Failed to delete scene: %s" % error_string(err))
@@ -120,7 +154,7 @@ func _delete_scene(params: Dictionary) -> Dictionary:
 	if FileAccess.file_exists(import_path):
 		DirAccess.remove_absolute(import_path)
 
-	get_editor().get_resource_filesystem().scan()
+	EditorInterface.get_resource_filesystem().scan()
 	return success({"path": path, "deleted": true})
 
 
@@ -144,9 +178,16 @@ func _add_scene_instance(params: Dictionary) -> Dictionary:
 	if parent == null:
 		return error_not_found("Parent node '%s'" % parent_path, "Use get_scene_tree to see available nodes")
 
-	var packed: PackedScene = load(scene_path)
-	if packed == null:
+	# load() happily returns whatever the file actually is; assigning a Script
+	# or a Texture into a typed PackedScene local raises rather than erroring.
+	var loaded: Variant = load(scene_path)
+	if loaded == null:
 		return error_internal("Failed to load scene: %s" % scene_path)
+	if not loaded is PackedScene:
+		return error_invalid_params(
+			"'%s' is a %s, not a PackedScene" % [scene_path, loaded.get_class() if loaded is Object else type_string(typeof(loaded))]
+		)
+	var packed: PackedScene = loaded
 
 	var instance := packed.instantiate()
 	if not instance_name.is_empty():
@@ -171,28 +212,55 @@ func _add_scene_instance(params: Dictionary) -> Dictionary:
 
 func _play_scene(params: Dictionary) -> Dictionary:
 	var mode: String = optional_string(params, "mode", "main")  # "main", "current", or path
-	var ei := get_editor()
 
+	# Validate first: a bad request must not touch the running game's
+	# pending input.
+	if mode != "main" and mode != "current":
+		if not FileAccess.file_exists(mode):
+			return error_not_found("Scene file '%s'" % mode)
+		var ext := mode.get_extension().to_lower()
+		if ext != "tscn" and ext != "scn":
+			return error_invalid_params("'%s' is not a scene file (.tscn/.scn)" % mode)
+
+	# Playing while a game runs restarts it synchronously, so the plugin never
+	# sees a stop. End the old session here: invalidate waiting writers and
+	# remove the input/requests it left unread.
+	if EditorInterface.is_playing_scene():
+		bump_play_session()
+		_cleanup_input_files()
+		_cleanup_inspector_files()
+
+	# Starting a game can save scenes and scripts first ("save before
+	# running"); protect buffers against a failed implicit save.
+	protect_script_buffers_before_save()
 	match mode:
 		"main":
-			ei.play_main_scene()
+			EditorInterface.play_main_scene()
 		"current":
-			ei.play_current_scene()
+			EditorInterface.play_current_scene()
 		_:
 			# Treat as scene path
 			if not FileAccess.file_exists(mode):
 				return error_not_found("Scene file '%s'" % mode)
-			ei.play_custom_scene(mode)
+			EditorInterface.play_custom_scene(mode)
 
+	# Report what actually happened: a scene that fails to launch leaves
+	# nothing playing.
+	var playing := EditorInterface.is_playing_scene()
+	if not playing:
+		return error(-32000, "The scene did not start", {"mode": mode, "suggestion": "Check the Output panel for the reason (e.g. no main scene set, or a script error)."})
 	return success({"playing": true, "mode": mode})
 
 
-func _stop_scene(params: Dictionary) -> Dictionary:
-	var ei := get_editor()
-	if not ei.is_playing_scene():
+func _stop_scene(_params: Dictionary) -> Dictionary:
+	if not EditorInterface.is_playing_scene():
 		return success({"stopped": false, "message": "No scene is currently playing"})
 
-	ei.stop_playing_scene()
+	# Invalidate waiting writers now: a play_scene queued right behind this
+	# call would otherwise start a new game before the plugin's next frame
+	# notices the stop, and they would publish into it.
+	bump_play_session()
+	EditorInterface.stop_playing_scene()
 
 	# Clean up temp files
 	_cleanup_screenshot_files()
@@ -214,16 +282,43 @@ func _save_scene(params: Dictionary) -> Dictionary:
 	if path.is_empty():
 		return error_invalid_params("No save path specified and scene has no existing path")
 
-	var scene := PackedScene.new()
-	var err := scene.pack(root)
-	if err != OK:
-		return error_internal("Failed to pack scene: %s" % error_string(err))
+	var normalized_path := normalize_project_path(path)
+	if is_scene_path_open(normalized_path) and not is_active_scene_path(normalized_path):
+		return error_conflict(
+			"Refusing to save inactive open scene '%s' from the active editor scene" % normalized_path,
+			{
+				"path": normalized_path,
+				"active_scene": normalize_project_path(root.scene_file_path),
+				"open_scenes": get_open_scene_paths(),
+				"suggestion": "Open the target scene tab before saving it, or close it before offline edits.",
+			}
+		)
 
-	err = ResourceSaver.save(scene, path)
-	if err != OK:
-		return error_internal("Failed to save scene: %s" % error_string(err))
+	var dir_path := normalized_path.get_base_dir()
+	if not DirAccess.dir_exists_absolute(dir_path):
+		DirAccess.make_dir_recursive_absolute(dir_path)
 
-	return success({"path": path, "saved": true})
+	var err: int
+	var save_method: String
+	# Saving a scene also saves modified script buffers; protect them in case
+	# that write fails (see protect_script_buffers_before_save).
+	protect_script_buffers_before_save()
+	var was_playing := EditorInterface.is_playing_scene()
+	if root.scene_file_path.is_empty() or not paths_match(normalize_project_path(root.scene_file_path), normalized_path):
+		EditorInterface.save_scene_as(normalized_path)
+		# save_scene_as() returns nothing, so success was simply assumed and
+		# reported. Check that the file actually appeared instead.
+		save_method = "EditorInterface.save_scene_as"
+		err = OK if FileAccess.file_exists(normalized_path) else ERR_FILE_CANT_WRITE
+	else:
+		err = EditorInterface.save_scene()
+		save_method = "EditorInterface.save_scene"
+	# If saving stopped a running game, end its session (see handle_implicit_stop).
+	handle_implicit_stop(was_playing)
+	if err != OK:
+		return error_internal("Failed to save scene via %s: %s" % [save_method, error_string(err)])
+
+	return success({"path": normalized_path, "saved": true, "method": save_method})
 
 
 func _get_scene_exports(params: Dictionary) -> Dictionary:
@@ -287,24 +382,22 @@ func _cleanup_screenshot_files() -> void:
 	var user_dir := get_game_user_dir()
 	var request_path := user_dir + "/mcp_screenshot_request"
 	var screenshot_path := user_dir + "/mcp_screenshot.png"
-	if FileAccess.file_exists(request_path):
-		DirAccess.remove_absolute(request_path)
+	remove_ipc_file_if_owned(request_path)
 	if FileAccess.file_exists(screenshot_path):
 		DirAccess.remove_absolute(screenshot_path)
 
 
 func _cleanup_input_files() -> void:
 	var user_dir := get_game_user_dir()
-	var commands_path := user_dir + "/mcp_input_commands"
-	if FileAccess.file_exists(commands_path):
-		DirAccess.remove_absolute(commands_path)
+	# The input writer uses this editor's user:// (see write_input_payload);
+	# check both it and the game's directory, removing only our own payload.
+	remove_ipc_file_if_owned(INPUT_COMMANDS_PATH)
+	remove_ipc_file_if_owned(user_dir + "/mcp_input_commands")
 
 
 func _cleanup_inspector_files() -> void:
 	var user_dir := get_game_user_dir()
 	var request_path := user_dir + "/mcp_game_request"
 	var response_path := user_dir + "/mcp_game_response"
-	if FileAccess.file_exists(request_path):
-		DirAccess.remove_absolute(request_path)
-	if FileAccess.file_exists(response_path):
-		DirAccess.remove_absolute(response_path)
+	remove_ipc_file_if_owned(request_path)
+	remove_ipc_file_if_owned(response_path)
