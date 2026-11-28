@@ -51,6 +51,7 @@ enabled=PackedStringArray("res://addons/GDQuest_GDScript_formatter/plugin.cfg", 
 
 folder_colors={
 "res://audio/": "yellow",
+"res://components/": "green",
 "res://enemies/": "red",
 "res://fonts/": "orange",
 "res://levels/": "pink",
