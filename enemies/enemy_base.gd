@@ -19,10 +19,6 @@ var points: int = 0
 
 
 # FUNCTIONS START HERE: ****************************
-func take_damage(amount: int = 1) -> void:
-	health.take_damage(amount)
-
-
 func _ready() -> void:
 	health.died.connect(_on_died)
 	$Sprite2D.visible = false

@@ -1,26 +1,22 @@
-extends Area2D
+extends Node2D
 
 # VARIABLES START HERE: *******************************
 @export var damage := 3
+## How long the blast can hurt after it appears, in seconds.
+@export var blast_duration := 0.1
 @onready var anim: AnimatedSprite2D = $Anim
+@onready var hitbox: HitboxComponent = $Hitbox
 # VARIABLES END ***********************************
 
 
 # FUNCTIONS START HERE: ************************************
 func _ready() -> void:
+	hitbox.damage = damage
 	$ExplosionSfx.play()
 	anim.play("explode")
 	anim.animation_finished.connect(_on_animation_finished)
-	await get_tree().physics_frame
-	var targets: Array[Node] = []
-	for body: Node2D in get_overlapping_bodies():
-		if body.is_in_group("Enemies"):
-			targets.append(body)
-	for area: Area2D in get_overlapping_areas():
-		if area.owner is Boss and not targets.has(area.owner):
-			targets.append(area.owner)
-	for target: Node in targets:
-		target.take_damage(damage)
+	await get_tree().create_timer(blast_duration).timeout
+	hitbox.set_deferred("monitoring", false) # the blast is over; the animation keeps playing
 
 
 func _on_animation_finished() -> void:

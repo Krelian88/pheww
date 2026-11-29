@@ -3,9 +3,7 @@
 [ext_resource type="Script" uid="uid://cm5fhgkre86xj" path="res://weapons/grenade/explosion.gd" id="1_w8ob6"]
 [ext_resource type="AudioStream" uid="uid://cy17khf2e3swm" path="res://audio/sfx/grenade_explosion.mp3" id="2_mko8c"]
 [ext_resource type="Texture2D" uid="uid://b6e8ndtlg3wsn" path="res://weapons/grenade/grenade_explosion.png" id="3_sfpm1"]
-
-[sub_resource type="CircleShape2D" id="CircleShape2D_mko8c"]
-radius = 100.0
+[ext_resource type="Script" uid="uid://c1c8vbft1hvry" path="res://components/hitbox_component.gd" id="4_q6o3l"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_iwclj"]
 atlas = ExtResource("3_sfpm1")
@@ -57,14 +55,12 @@ animations = [{
 "speed": 10.0
 }]
 
-[node name="Explosion" type="Area2D" unique_id=1375567576]
-z_index = 1
-collision_layer = 32
-collision_mask = 20
-script = ExtResource("1_w8ob6")
+[sub_resource type="CircleShape2D" id="CircleShape2D_mko8c"]
+radius = 100.0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1339514981]
-shape = SubResource("CircleShape2D_mko8c")
+[node name="Explosion" type="Node2D" unique_id=1522751841]
+z_index = 1
+script = ExtResource("1_w8ob6")
 
 [node name="ExplosionSfx" type="AudioStreamPlayer" parent="." unique_id=636934352]
 stream = ExtResource("2_mko8c")
@@ -76,3 +72,12 @@ sprite_frames = SubResource("SpriteFrames_xoi3l")
 animation = &"explode"
 frame = 5
 frame_progress = 1.0
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=614729172]
+collision_layer = 32
+collision_mask = 16
+script = ExtResource("4_q6o3l")
+metadata/_custom_type_script = "uid://c1c8vbft1hvry"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1339514981]
+shape = SubResource("CircleShape2D_mko8c")

@@ -64,11 +64,6 @@ func _physics_process(_delta: float) -> void:
 	move_and_slide()
 
 
-## Temporary bridge: bullets and explosions still call this until batch 4.
-func take_damage(amount: int = 1) -> void:
-	health.take_damage(amount)
-
-
 func _on_damaged(_amount: int) -> void:
 	_flash_damage()
 	print("[Boss] Health: %d" % health.current_health)
