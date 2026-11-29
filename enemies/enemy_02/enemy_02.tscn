@@ -137,7 +137,7 @@ health_component = NodePath("../HealthComponent")
 metadata/_custom_type_script = "uid://cesvu60am63fm"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=362506864]
-position = Vector2(-3.5, -0.05)
+position = Vector2(-3.5, -0.5)
 shape = SubResource("RectangleShape2D_jq2g6")
 
 [node name="ContactHitbox" type="Area2D" parent="." unique_id=329729706]

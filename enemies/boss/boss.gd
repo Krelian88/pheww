@@ -13,14 +13,11 @@ const PATROL_BOUNDARY_TOP := 50.0
 const PATROL_BOUNDARY_BOTTOM := 350.0
 
 # STATS
-@export_group("Stats")
-@export var MAX_HEALTH: int = 300
 @export_group("Movement")
 @export var SPEED_PHASE_1: float = 100.0
 @export var SPEED_PHASE_2: float = 180.0
 @export var CHARGE_SPEED: float = 350.0
 
-var health := MAX_HEALTH
 var phase := 1
 # MOVEMENT
 var speed := SPEED_PHASE_1
@@ -39,15 +36,15 @@ var charge_direction := Vector2.ZERO
 var minion_timer: Timer = null
 # ENTRANCE
 var is_entering := true # Frozen until entrance animation completes
-# DEATH ANIMATION
-var _is_dead := false
 
 @onready var death_anim: AnimatedSprite2D = $DeathAnim
 @onready var boss_die_sound: AudioStreamPlayer = $DieSfx
+@onready var health: HealthComponent = $HealthComponent
 
 
 func _ready() -> void:
-	health = MAX_HEALTH
+	health.damaged.connect(_on_damaged)
+	health.died.connect(_die)
 	speed = SPEED_PHASE_1
 	add_to_group("Enemies")
 	player = get_parent().get_node("Player")
@@ -67,25 +64,25 @@ func _physics_process(_delta: float) -> void:
 	move_and_slide()
 
 
+## Temporary bridge: bullets and explosions still call this until batch 4.
 func take_damage(amount: int = 1) -> void:
-	if _is_dead:
-		return
-	health -= amount
+	health.take_damage(amount)
+
+
+func _on_damaged(_amount: int) -> void:
 	_flash_damage()
-	print("[Boss] Health: %d" % health)
-	if health <= MAX_HEALTH / 2.0 and phase == 1:
+	print("[Boss] Health: %d" % health.current_health)
+	if phase == 1 and health.current_health <= health.max_health / 2.0:
 		_enter_phase_2()
-	if health <= 0:
-		_die()
 
 
 func _die() -> void:
-	_is_dead = true
 	velocity = Vector2.ZERO
 	is_entering = true
 	remove_from_group("Enemies")
 	$FeetShape.set_deferred("disabled", true)
 	$Hurtbox/CollisionShape2D.set_deferred("disabled", true)
+	$FeetHitbox/CollisionShape2D.set_deferred("disabled", true)
 	if shoot_timer:
 		shoot_timer.stop()
 	if charge_timer:
