@@ -5,6 +5,14 @@
 [ext_resource type="AudioStream" uid="uid://dnbvcuhmd33ld" path="res://audio/sfx/enemy_die.mp3" id="3_s685e"]
 [ext_resource type="Texture2D" uid="uid://ca10rn36fxttf" path="res://enemies/enemy_01/enemy_01_die.png" id="4_n6qjc"]
 [ext_resource type="Texture2D" uid="uid://csppdakd320b5" path="res://enemies/enemy_01/enemy_01_run.png" id="5_vmi60"]
+[ext_resource type="Script" uid="uid://crx6yagyqr8sq" path="res://components/health_component.gd" id="6_itwub"]
+[ext_resource type="Script" uid="uid://cesvu60am63fm" path="res://components/hurtbox_component.gd" id="7_e4qrk"]
+[ext_resource type="Script" uid="uid://c1c8vbft1hvry" path="res://components/hitbox_component.gd" id="8_lbjnm"]
+[ext_resource type="Script" uid="uid://vg227h3lxdce" path="res://components/drop_component.gd" id="9_4g1bb"]
+[ext_resource type="PackedScene" uid="uid://b4yychvtb1ae0" path="res://pickups/powerup_triple.tscn" id="10_ed333"]
+[ext_resource type="PackedScene" uid="uid://1t5mm5kl6acy" path="res://pickups/powerup_rapid.tscn" id="11_mhjxv"]
+[ext_resource type="PackedScene" uid="uid://d0ss4itt0eqtw" path="res://pickups/powerup_hp.tscn" id="12_mb2s6"]
+[ext_resource type="PackedScene" uid="uid://c8mv5vjrhmm8y" path="res://pickups/powerup_grenade.tscn" id="13_rh5w1"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4jekx"]
 size = Vector2(83, 99)
@@ -40,7 +48,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_0qcj2")
 }],
-"loop": false,
+"loop": 0,
 "name": &"die",
 "speed": 5.0
 }]
@@ -90,10 +98,16 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_5jr7y")
 }],
-"loop": true,
+"loop": 1,
 "name": &"walk",
 "speed": 14.0
 }]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jq2g6"]
+size = Vector2(83, 99)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_6iffu"]
+size = Vector2(83, 99)
 
 [node name="Enemy" type="CharacterBody2D" unique_id=1766807267 groups=["Enemies"]]
 collision_layer = 4
@@ -121,3 +135,37 @@ frame_progress = 1.0
 [node name="WalkAnim" type="AnimatedSprite2D" parent="." unique_id=1303145063]
 sprite_frames = SubResource("SpriteFrames_myw4n")
 animation = &"walk"
+
+[node name="HealthComponent" type="Node" parent="." unique_id=1592279812]
+script = ExtResource("6_itwub")
+max_health = 2
+metadata/_custom_type_script = "uid://crx6yagyqr8sq"
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1315610066 node_paths=PackedStringArray("health_component")]
+collision_layer = 16
+collision_mask = 0
+script = ExtResource("7_e4qrk")
+health_component = NodePath("../HealthComponent")
+metadata/_custom_type_script = "uid://cesvu60am63fm"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1865547527]
+position = Vector2(0.5, 3.5)
+shape = SubResource("RectangleShape2D_jq2g6")
+
+[node name="ContactHitbox" type="Area2D" parent="." unique_id=2134028077]
+collision_layer = 64
+collision_mask = 8
+script = ExtResource("8_lbjnm")
+damage = 10
+hit_interval = 0.1
+metadata/_custom_type_script = "uid://c1c8vbft1hvry"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox" unique_id=614920165]
+position = Vector2(0.5, 3.5)
+shape = SubResource("RectangleShape2D_6iffu")
+
+[node name="DropComponent" type="Node" parent="." unique_id=1735542123 node_paths=PackedStringArray("health_component")]
+script = ExtResource("9_4g1bb")
+health_component = NodePath("../HealthComponent")
+drops = Array[PackedScene]([ExtResource("10_ed333"), ExtResource("11_mhjxv"), ExtResource("12_mb2s6"), ExtResource("13_rh5w1")])
+metadata/_custom_type_script = "uid://vg227h3lxdce"

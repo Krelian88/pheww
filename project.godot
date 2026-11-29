@@ -24,12 +24,12 @@ buses/default_bus_layout="uid://b6e6fr77hkeny"
 [autoload]
 
 CRTOverlay="*uid://c5qwpkxg1sflc"
-MCPScreenshot="*res://addons/godot_mcp/mcp_screenshot_service.gd"
-MCPInputService="*res://addons/godot_mcp/mcp_input_service.gd"
-MCPGameInspector="*res://addons/godot_mcp/mcp_game_inspector_service.gd"
 GameData="*uid://wabaxs4l6g7o"
 GuiTransitions="*uid://lbwvyqfdnu7x"
 DialogueManager="*uid://c3rodes2l3gxb"
+MCPScreenshot="*res://addons/godot_mcp/mcp_screenshot_service.gd"
+MCPInputService="*res://addons/godot_mcp/mcp_input_service.gd"
+MCPGameInspector="*res://addons/godot_mcp/mcp_game_inspector_service.gd"
 
 [debug]
 
