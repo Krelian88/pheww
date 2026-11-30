@@ -59,7 +59,7 @@ func _ready() -> void:
 	player.ammo_changed.connect(_on_ammo_changed)
 	player.weapon_mode_changed.connect(_on_weapon_mode_changed)
 	player.grenade_count_changed.connect(_on_grenade_count_changed)
-	player.health_changed.connect(_on_health_changed)
+	player.health.health_changed.connect(_on_health_changed)
 	player.lives_changed.connect(_on_lives_changed)
 	player.player_respawn_needed.connect(_on_player_respawn_needed)
 	segment_manager.score_earned.connect(_on_score_earned)
@@ -108,13 +108,14 @@ func _on_grenade_count_changed(count: int) -> void:
 	grenade_count_label.text = "x%d" % count
 
 
-func _on_health_changed(new_health: int) -> void:
+func _on_health_changed(current: int, maximum: int) -> void:
+	hp_bar.max_value = maximum
 	if _hp_tween:
 		_hp_tween.kill()
 	_hp_tween = create_tween()
 	_hp_tween.set_ease(Tween.EASE_OUT)
 	_hp_tween.set_trans(Tween.TRANS_QUAD)
-	_hp_tween.tween_property(hp_bar, "value", float(new_health), 0.3)
+	_hp_tween.tween_property(hp_bar, "value", float(current), 0.3)
 
 
 func _on_lives_changed(new_lives: int) -> void:

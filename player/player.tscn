@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://drc1qrjhy6oh0" path="res://player/gun.png" id="2_58ae2"]
 [ext_resource type="Script" uid="uid://b44uwst488urn" path="res://player/gun.gd" id="3_ivevv"]
 [ext_resource type="AudioStream" uid="uid://b8k8ao7ofu5s" path="res://audio/sfx/laser_shot.mp3" id="5_ivevv"]
+[ext_resource type="Script" uid="uid://cesvu60am63fm" path="res://components/hurtbox_component.gd" id="5_wodsf"]
 [ext_resource type="AudioStream" uid="uid://bgh6dm48usjhp" path="res://audio/sfx/triple_shot.mp3" id="6_c31lq"]
 [ext_resource type="AudioStream" uid="uid://dpuhw0qudjhex" path="res://audio/sfx/rapid_shot.wav" id="7_2dof7"]
 [ext_resource type="AudioStream" uid="uid://dj26yoe26two4" path="res://audio/sfx/grenade_throw.mp3" id="8_4ao7i"]
@@ -13,6 +14,7 @@
 [ext_resource type="AudioStream" uid="uid://bwr0be7bh7tgp" path="res://audio/sfx/grenade_pickup.mp3" id="11_eqmt2"]
 [ext_resource type="Texture2D" uid="uid://bdov5jh54ma0c" path="res://player/player_run.png" id="12_4ao7i"]
 [ext_resource type="Texture2D" uid="uid://ci7yk87wu18i" path="res://player/player_die.png" id="13_4ao7i"]
+[ext_resource type="Script" uid="uid://crx6yagyqr8sq" path="res://components/health_component.gd" id="15_32hag"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_58ae2"]
 size = Vector2(33, 42)
@@ -191,16 +193,15 @@ script = ExtResource("3_ivevv")
 [node name="Muzzle" type="Marker2D" parent="Gun" unique_id=24888383]
 position = Vector2(11, -5)
 
-[node name="Hitbox" type="Area2D" parent="." unique_id=1820081448]
-collision_layer = 0
-collision_mask = 4
+[node name="Hurtbox" type="Area2D" parent="." unique_id=1820081448 node_paths=PackedStringArray("health_component")]
+collision_layer = 8
+collision_mask = 0
+script = ExtResource("5_wodsf")
+health_component = NodePath("../HealthComponent")
 
-[node name="HitboxShape" type="CollisionShape2D" parent="Hitbox" unique_id=339642195]
+[node name="HurtboxShape" type="CollisionShape2D" parent="Hurtbox" unique_id=339642195]
 position = Vector2(-1, 5)
 shape = SubResource("CapsuleShape2D_58ae2")
-
-[node name="InvincibilityTimer" type="Timer" parent="." unique_id=1336789900]
-one_shot = true
 
 [node name="AnimationTree" type="AnimationTree" parent="." unique_id=1923161781]
 tree_root = SubResource("AnimationNodeStateMachine_ivevv")
@@ -259,7 +260,10 @@ animation = &"die"
 frame = 3
 frame_progress = 1.0
 
-[connection signal="body_entered" from="Hitbox" to="." method="_on_hitbox_body_entered"]
-[connection signal="timeout" from="InvincibilityTimer" to="." method="_on_invincibility_timer_timeout"]
+[node name="HealthComponent" type="Node" parent="." unique_id=382476949]
+script = ExtResource("15_32hag")
+max_health = 100
+metadata/_custom_type_script = "uid://crx6yagyqr8sq"
+
 [connection signal="timeout" from="JumpTimer" to="." method="_on_jump_timer_timeout"]
 [connection signal="animation_finished" from="AnimationPlayer" to="." method="_on_animation_player_animation_finished"]

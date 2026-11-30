@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dbg0ppcy567ay" path="res://enemies/boss/boss_bullet.gd" id="1_isu8q"]
 [ext_resource type="Texture2D" uid="uid://ce407uoa1rndo" path="res://enemies/boss/boss_bullet.png" id="2_isu8q"]
+[ext_resource type="Script" uid="uid://c1c8vbft1hvry" path="res://components/hitbox_component.gd" id="3_ttmek"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_25kga"]
 atlas = ExtResource("2_isu8q")
@@ -70,10 +71,8 @@ animations = [{
 [sub_resource type="CircleShape2D" id="CircleShape2D_wlclo"]
 radius = 15.291441
 
-[node name="BossBullet" type="Area2D" unique_id=1348078768]
+[node name="BossBullet" type="Node2D" unique_id=179179496]
 z_index = 1
-collision_layer = 64
-collision_mask = 2
 script = ExtResource("1_isu8q")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1059803241]
@@ -82,8 +81,16 @@ sprite_frames = SubResource("SpriteFrames_wl6dh")
 autoplay = "default"
 frame_progress = 0.34373778
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=473658826]
+[node name="Hitbox" type="Area2D" parent="." unique_id=1195832361]
+collision_layer = 64
+collision_mask = 8
+script = ExtResource("3_ttmek")
+damage = 15
+one_shot = true
+metadata/_custom_type_script = "uid://c1c8vbft1hvry"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=473658826]
 scale = Vector2(3.40625, 3.40625)
 shape = SubResource("CircleShape2D_wlclo")
 
-[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[node name="VisibleOnScreenNotifier2D" type="VisibleOnScreenNotifier2D" parent="." unique_id=23577007]

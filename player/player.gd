@@ -15,7 +15,6 @@ enum WeaponMode { NORMAL, TRIPLE, RAPID }
 var input_enabled := true
 var is_jumping := false
 var bullet: PackedScene = preload("res://weapons/bullet/bullet.tscn")
-var is_invincible := false
 var attract_mode := false
 var weapon_mode := WeaponMode.NORMAL
 var triple_ammo := 0
@@ -25,17 +24,16 @@ var fire_timer := 0.0
 const RAPID_FIRE_RATE := 0.12
 var grenade_scene: PackedScene = preload("res://weapons/grenade/grenade_projectile.tscn")
 @export var speed: float = 250.0
-@export var player_health: int = 100
 @export var max_triple_ammo := 10
 @export var max_rapid_ammo := 30
 @export var hp_restore_percent := 15
 @export var grenades_per_pickup := 1
 var lives := 3
-var _is_dead := false
 var _blink_tween: Tween
 @onready var run_anim: AnimatedSprite2D = $RunAnim
 var force_run := false
 @onready var death_anim: AnimatedSprite2D = $DeathAnim
+@onready var health: HealthComponent = $HealthComponent
 #VARIABLES END *******************************************************
 
 # SIGNALS START HERE: ***********************************************
@@ -43,13 +41,15 @@ signal attract_game_over
 signal ammo_changed(current_ammo: int, max_ammo: int)
 signal weapon_mode_changed(mode: int)
 signal grenade_count_changed(count: int)
-signal health_changed(new_health: int)
 signal lives_changed(new_lives: int)
 signal player_respawn_needed
 # SIGNALS END ****************************************************
 
 #CONSTANTS STATRS HERE: *************************************************
 const LEVEL_HEIGHT = 3000 # Total height of your level in pixels — change this freely
+## Invincibility after a hit lasts exactly as long as the blink: loops × 2 × step.
+const HIT_BLINK_LOOPS := 12
+const HIT_BLINK_STEP := 0.1 # 12 × 2 × 0.1 = 2.4 s
 #CONSTANTS END *****************************************************
 
 
@@ -57,6 +57,8 @@ const LEVEL_HEIGHT = 3000 # Total height of your level in pixels — change this
 #FUNCTIONS START HERE: **********************************************************
 # Called when the node enters the scen tree for the first time.
 func _ready() -> void:
+	health.damaged.connect(_on_damaged)
+	health.died.connect(_handle_death)
 	var vp := get_viewport_rect().size
 	# X: lock exactly to screen width — no horizontal scrolling
 	camera.limit_left = 0
@@ -66,15 +68,8 @@ func _ready() -> void:
 	camera.limit_bottom = LEVEL_HEIGHT # bottom of the level
 
 
-# Called every frame. 'delta' is the elapsed time since
-func _process(_delta: float) -> void:
-	if player_health <= 0 and not _is_dead:
-		_is_dead = true
-		_handle_death()
-
-
 func _handle_death() -> void:
-	print("[Player] _handle_death triggered, health: ", player_health)
+	print("[Player] _handle_death triggered, health: ", health.current_health)
 	input_enabled = false
 	force_run = false
 	if _blink_tween:
@@ -122,7 +117,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 	# Run animation toggle - only when not dead
-	if not _is_dead:
+	if not health.is_dead:
 		if velocity != Vector2.ZERO or force_run:
 			if not run_anim.visible:
 				$Sprite2D.visible = false
@@ -139,39 +134,26 @@ func _physics_process(delta: float) -> void:
 		is_jumping = true
 
 
-func _on_hitbox_body_entered(body: Node2D) -> void:
-	if body.is_in_group("Enemies") and is_invincible == false:
-		take_damage(10)
+func _on_damaged(_amount: int) -> void:
+	print("Player Health: ", health.current_health)
+	_start_hit_invincibility()
 
 
-func take_damage(amount: int) -> void:
-	if is_invincible:
-		return
-	player_health -= amount
-	health_changed.emit(player_health)
-	print("Player Health: ", player_health)
-	is_invincible = true
-	_start_blink()
-	$InvincibilityTimer.start()
-
-
-func _on_invincibility_timer_timeout() -> void:
-	pass
-	is_invincible = false
-	modulate = Color.WHITE #Changes colour back to normal!
-
-
-func _start_blink() -> void:
+func _start_hit_invincibility() -> void:
+	health.invincible = true
 	if _blink_tween:
 		_blink_tween.kill()
 	_blink_tween = create_tween()
-	_blink_tween.set_loops(12)
+	_blink_tween.set_loops(HIT_BLINK_LOOPS)
 	_blink_tween.tween_callback(func() -> void: visible = false)
-	_blink_tween.tween_interval(0.1)
+	_blink_tween.tween_interval(HIT_BLINK_STEP)
 	_blink_tween.tween_callback(func() -> void: visible = true)
-	_blink_tween.tween_interval(0.1)
-	await _blink_tween.finished
-	is_invincible = false
+	_blink_tween.tween_interval(HIT_BLINK_STEP)
+	_blink_tween.finished.connect(_end_hit_invincibility)
+
+
+func _end_hit_invincibility() -> void:
+	health.invincible = false
 	visible = true
 
 
@@ -234,8 +216,7 @@ func take_powerup(type: Powerup.Type) -> void:
 			weapon_mode_changed.emit(WeaponMode.RAPID)
 			special_ammo_sound.play()
 		Powerup.Type.HP_FILL:
-			player_health = min(100, player_health + hp_restore_percent)
-			health_changed.emit(player_health)
+			health.heal(int(health.max_health * hp_restore_percent / 100.0))
 			hp_powerup_sound.play()
 		Powerup.Type.GRENADE:
 			grenade_count += grenades_per_pickup
@@ -265,15 +246,13 @@ func respawn() -> void:
 	if _blink_tween:
 		_blink_tween.kill()
 		_blink_tween = null
-	player_health = 100
-	health_changed.emit(player_health)
-	_is_dead = false
+	health.reset()
 	modulate = Color.WHITE
 	visible = true
 	death_anim.visible = false
 	$Sprite2D.visible = true
 	run_anim.visible = false
-	is_invincible = true
+	health.invincible = true
 	_blink_tween = create_tween()
 	_blink_tween.set_loops()
 	_blink_tween.tween_callback(func() -> void: visible = false)
@@ -286,7 +265,7 @@ func end_invincibility() -> void:
 	if _blink_tween:
 		_blink_tween.kill()
 		_blink_tween = null
-	is_invincible = false
+	health.invincible = false
 	visible = true
 
 
