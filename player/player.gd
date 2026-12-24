@@ -1,31 +1,24 @@
 class_name Player
 extends CharacterBody2D
 
-enum WeaponMode { NORMAL, TRIPLE, RAPID }
-
 # VARIABLES STARTS: *****************************************************
-@onready var shoot_sound: AudioStreamPlayer = $GunShotSfx
+@onready var shot_sfx: AudioStreamPlayer = $ShotSfx
 @onready var camera: Camera2D = $Camera2D
-@onready var triple_shot_sound: AudioStreamPlayer = $TripleShotSfx
-@onready var rapid_shot_sound: AudioStreamPlayer = $RapidShotSfx
 @onready var grenade_throw_sound: AudioStreamPlayer = $GrenadeThrowSfx
 @onready var hp_powerup_sound: AudioStreamPlayer = $HpPowerupSfx
 @onready var special_ammo_sound: AudioStreamPlayer = $SpecialAmmoSfx
 @onready var grenade_pickup_sound: AudioStreamPlayer = $GrenadePickupSfx
 var input_enabled := true
 var is_jumping := false
-var bullet: PackedScene = preload("res://weapons/bullet/bullet.tscn")
 var attract_mode := false
-var weapon_mode := WeaponMode.NORMAL
-var triple_ammo := 0
-var rapid_ammo := 0
+## The weapon the player starts with and falls back to when ammo runs out.
+@export var default_weapon: WeaponData
+var weapon: WeaponData
+var ammo := 0
 var grenade_count := 0
 var fire_timer := 0.0
-const RAPID_FIRE_RATE := 0.12
 var grenade_scene: PackedScene = preload("res://weapons/grenade/grenade_projectile.tscn")
 @export var speed: float = 250.0
-@export var max_triple_ammo := 10
-@export var max_rapid_ammo := 30
 @export var hp_restore_percent := 15
 @export var grenades_per_pickup := 1
 var lives := 3
@@ -39,7 +32,7 @@ var force_run := false
 # SIGNALS START HERE: ***********************************************
 signal attract_game_over
 signal ammo_changed(current_ammo: int, max_ammo: int)
-signal weapon_mode_changed(mode: int)
+signal weapon_changed(new_weapon: WeaponData)
 signal grenade_count_changed(count: int)
 signal lives_changed(new_lives: int)
 signal player_respawn_needed
@@ -59,6 +52,7 @@ const HIT_BLINK_STEP := 0.1 # 12 × 2 × 0.1 = 2.4 s
 func _ready() -> void:
 	health.damaged.connect(_on_damaged)
 	health.died.connect(_handle_death)
+	equip(default_weapon)
 	var vp := get_viewport_rect().size
 	# X: lock exactly to screen width — no horizontal scrolling
 	camera.limit_left = 0
@@ -97,10 +91,10 @@ func _physics_process(delta: float) -> void:
 		if fire_timer > 0:
 			fire_timer -= delta
 
-		if weapon_mode == WeaponMode.RAPID:
+		if weapon.automatic:
 			if Input.is_action_pressed("Fire") and fire_timer <= 0:
 				shoot()
-				fire_timer = RAPID_FIRE_RATE
+				fire_timer = weapon.fire_rate
 		else:
 			if Input.is_action_just_pressed("Fire"):
 				shoot()
@@ -157,63 +151,50 @@ func _end_hit_invincibility() -> void:
 	visible = true
 
 
+func equip(new_weapon: WeaponData) -> void:
+	weapon = new_weapon
+	if weapon.spread_angles.is_empty():
+		push_warning("[Player] %s has no Spread Angles; it will fire one straight shot." % weapon.display_name)
+	ammo = weapon.max_ammo
+	weapon_changed.emit(weapon)
+	ammo_changed.emit(ammo, weapon.max_ammo)
+
+
 func shoot() -> void:
-	match weapon_mode:
-		WeaponMode.NORMAL:
-			_fire_bullet(0.0) # 1 damage (default)
-			shoot_sound.pitch_scale = randi_range(1, 2)
-			shoot_sound.play()
-		WeaponMode.TRIPLE:
-			_fire_bullet(-15.0, 2, "triple") # ← change 2 to whatever
-			_fire_bullet(0.0, 2, "triple")
-			_fire_bullet(15.0, 2, "triple")
-			_use_special_ammo()
-			triple_shot_sound.play()
-		WeaponMode.RAPID:
-			_fire_bullet(0.0, 3, "rapid") # ← change 1 to whatever
-			_use_special_ammo()
-			if not rapid_shot_sound.playing:
-				rapid_shot_sound.play()
+	var angles: Array[float] = weapon.spread_angles
+	if angles.is_empty():
+		angles = [0.0] # safety net: an empty list still fires one straight shot
+	for angle: float in angles:
+		_fire_bullet(angle)
+	_play_shot_sound()
+	if weapon.max_ammo > 0:
+		ammo -= 1
+		ammo_changed.emit(ammo, weapon.max_ammo)
+		if ammo <= 0:
+			equip(default_weapon)
 
 
-func _fire_bullet(angle_offset_deg: float, damage: int = 1, bullet_type: String = "") -> void:
-	var new_bullet := bullet.instantiate() as Bullet
-	new_bullet.damage = damage
-	new_bullet.bullet_type = bullet_type
+func _fire_bullet(angle_offset_deg: float) -> void:
+	var new_bullet := weapon.projectile.instantiate() as Bullet
+	new_bullet.damage = weapon.damage
+	new_bullet.bullet_type = weapon.bullet_type
 	get_parent().add_child(new_bullet)
 	new_bullet.global_position = $Gun/Muzzle.global_position
 	new_bullet.global_rotation = $Gun.global_rotation + deg_to_rad(angle_offset_deg)
 
 
-func _use_special_ammo() -> void:
-	match weapon_mode:
-		WeaponMode.TRIPLE:
-			triple_ammo -= 1
-			ammo_changed.emit(triple_ammo, max_triple_ammo)
-			if triple_ammo <= 0:
-				weapon_mode = WeaponMode.NORMAL
-				weapon_mode_changed.emit(WeaponMode.NORMAL)
-		WeaponMode.RAPID:
-			rapid_ammo -= 1
-			ammo_changed.emit(rapid_ammo, max_rapid_ammo)
-			if rapid_ammo <= 0:
-				weapon_mode = WeaponMode.NORMAL
-				weapon_mode_changed.emit(WeaponMode.NORMAL)
+func _play_shot_sound() -> void:
+	if not weapon.restart_sound and shot_sfx.playing and shot_sfx.stream == weapon.shot_sound:
+		return
+	shot_sfx.stream = weapon.shot_sound
+	shot_sfx.pitch_scale = randf_range(weapon.pitch_min, weapon.pitch_max)
+	shot_sfx.play()
 
 
-func take_powerup(type: Powerup.Type) -> void:
+func take_powerup(type: Powerup.Type, new_weapon: WeaponData = null) -> void:
 	match type:
-		Powerup.Type.TRIPLE_SHOT:
-			weapon_mode = WeaponMode.TRIPLE
-			triple_ammo = max_triple_ammo
-			ammo_changed.emit(triple_ammo, max_triple_ammo)
-			weapon_mode_changed.emit(WeaponMode.TRIPLE)
-			special_ammo_sound.play()
-		Powerup.Type.RAPID_SHOT:
-			weapon_mode = WeaponMode.RAPID
-			rapid_ammo = max_rapid_ammo
-			ammo_changed.emit(rapid_ammo, max_rapid_ammo)
-			weapon_mode_changed.emit(WeaponMode.RAPID)
+		Powerup.Type.WEAPON:
+			equip(new_weapon)
 			special_ammo_sound.play()
 		Powerup.Type.HP_FILL:
 			health.heal(int(health.max_health * hp_restore_percent / 100.0))

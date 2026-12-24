@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://df8i14xbha51p"]
+
+[ext_resource type="Script" uid="uid://qu7qxhfkg2wh" path="res://weapons/weapon_data.gd" id="1_7cxau"]
+[ext_resource type="PackedScene" uid="uid://dgnl6nlbvdk8f" path="res://weapons/bullet/bullet.tscn" id="1_qe5c2"]
+[ext_resource type="AudioStream" uid="uid://b8k8ao7ofu5s" path="res://audio/sfx/laser_shot.mp3" id="3_peks8"]
+
+[resource]
+script = ExtResource("1_7cxau")
+display_name = "Pistol"
+projectile = ExtResource("1_qe5c2")
+shot_sound = ExtResource("3_peks8")
+pitch_min = 0.8
+pitch_max = 1.1

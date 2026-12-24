@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://bl63e70osgk48"]
+
+[ext_resource type="Texture2D" uid="uid://t7geadqu475l" path="res://ui/hud/ammo_bar_rapid.png" id="1_nsp36"]
+[ext_resource type="Script" uid="uid://qu7qxhfkg2wh" path="res://weapons/weapon_data.gd" id="1_rxoha"]
+[ext_resource type="PackedScene" uid="uid://dgnl6nlbvdk8f" path="res://weapons/bullet/bullet.tscn" id="1_sur4b"]
+[ext_resource type="AudioStream" uid="uid://dpuhw0qudjhex" path="res://audio/sfx/rapid_shot.wav" id="4_rf184"]
+
+[resource]
+script = ExtResource("1_rxoha")
+display_name = "Rapid Shot"
+projectile = ExtResource("1_sur4b")
+bullet_type = "rapid"
+damage = 3
+automatic = true
+max_ammo = 30
+ammo_bar_texture = ExtResource("1_nsp36")
+shot_sound = ExtResource("4_rf184")
+restart_sound = false

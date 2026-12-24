@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://djegq4ehthd11" path="res://pickups/pwr_up_triple.png" id="1_7vdus"]
 [ext_resource type="Script" uid="uid://56aww513mlnu" path="res://pickups/powerup.gd" id="1_y8bgy"]
+[ext_resource type="Resource" uid="uid://chedvug5dlhbm" path="res://weapons/data/triple_shot.tres" id="2_ea61b"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_y8bgy"]
 atlas = ExtResource("1_7vdus")
@@ -13,7 +14,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_y8bgy")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 5.0
 }]
@@ -25,6 +26,7 @@ radius = 16.0
 collision_layer = 128
 collision_mask = 2
 script = ExtResource("1_y8bgy")
+weapon = ExtResource("2_ea61b")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=571293029]
 sprite_frames = SubResource("SpriteFrames_s2ntb")

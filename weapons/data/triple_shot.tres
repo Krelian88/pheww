@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://chedvug5dlhbm"]
+
+[ext_resource type="PackedScene" uid="uid://dgnl6nlbvdk8f" path="res://weapons/bullet/bullet.tscn" id="1_36yov"]
+[ext_resource type="Texture2D" uid="uid://dafli22xuagq3" path="res://ui/hud/ammo_bar.png" id="1_aiffy"]
+[ext_resource type="Script" uid="uid://qu7qxhfkg2wh" path="res://weapons/weapon_data.gd" id="1_lgvw4"]
+[ext_resource type="AudioStream" uid="uid://bgh6dm48usjhp" path="res://audio/sfx/triple_shot.mp3" id="4_gyop7"]
+
+[resource]
+script = ExtResource("1_lgvw4")
+display_name = "Triple Shot"
+projectile = ExtResource("1_36yov")
+bullet_type = "triple"
+damage = 2
+spread_angles = Array[float]([-15.0, 0.0, 15.0])
+max_ammo = 25
+ammo_bar_texture = ExtResource("1_aiffy")
+shot_sound = ExtResource("4_gyop7")

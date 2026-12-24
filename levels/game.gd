@@ -57,7 +57,7 @@ func _ready() -> void:
 	entrance.tween_interval(0.5)
 	entrance.tween_callback(func() -> void: segment_manager.start_segment())
 	player.ammo_changed.connect(_on_ammo_changed)
-	player.weapon_mode_changed.connect(_on_weapon_mode_changed)
+	player.weapon_changed.connect(_on_weapon_changed)
 	player.grenade_count_changed.connect(_on_grenade_count_changed)
 	player.health.health_changed.connect(_on_health_changed)
 	player.lives_changed.connect(_on_lives_changed)
@@ -93,13 +93,10 @@ func _on_ammo_changed(current: int, max_val: int) -> void:
 	ammo_bar.value = current
 
 
-func _on_weapon_mode_changed(mode: int) -> void:
-	ammo_bar.visible = mode != 0
-	match mode:
-		1: # TRIPLE
-			ammo_bar.texture_progress = load("res://ui/hud/ammo_bar.png")
-		2: # RAPID
-			ammo_bar.texture_progress = load("res://ui/hud/ammo_bar_rapid.png")
+func _on_weapon_changed(new_weapon: WeaponData) -> void:
+	ammo_bar.visible = new_weapon.max_ammo > 0
+	if new_weapon.ammo_bar_texture:
+		ammo_bar.texture_progress = new_weapon.ammo_bar_texture
 
 
 func _on_grenade_count_changed(count: int) -> void:

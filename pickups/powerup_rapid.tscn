@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://56aww513mlnu" path="res://pickups/powerup.gd" id="1_2i81t"]
 [ext_resource type="Texture2D" uid="uid://bphyo3dxw4hp0" path="res://pickups/pwr_up_rapid.png" id="2_bd7l5"]
+[ext_resource type="Resource" uid="uid://bl63e70osgk48" path="res://weapons/data/rapid_shot.tres" id="2_fedga"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_obu75"]
 atlas = ExtResource("2_bd7l5")
@@ -13,7 +14,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_obu75")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 5.0
 }]
@@ -25,7 +26,7 @@ radius = 16.0
 collision_layer = 128
 collision_mask = 2
 script = ExtResource("1_2i81t")
-type = 1
+weapon = ExtResource("2_fedga")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=838266640]
 sprite_frames = SubResource("SpriteFrames_k7fna")
