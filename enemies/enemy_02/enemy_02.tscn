@@ -1,7 +1,8 @@
 [gd_scene format=3 uid="uid://ocrkjlgey0i7"]
 
-[ext_resource type="Script" uid="uid://x7maykly67t" path="res://enemies/enemy_02/enemy_02.gd" id="1_4w621"]
+[ext_resource type="Script" uid="uid://bjtw2te7rxi44" path="res://enemies/enemy_base.gd" id="1_6hylm"]
 [ext_resource type="Texture2D" uid="uid://dbak8x6unj128" path="res://enemies/enemy_02/enemy_02.png" id="2_fkhb3"]
+[ext_resource type="Resource" uid="uid://bunnudsek285v" path="res://enemies/enemy_02/enemy_02.tres" id="2_lvaiv"]
 [ext_resource type="AudioStream" uid="uid://dnbvcuhmd33ld" path="res://audio/sfx/enemy_die.mp3" id="3_fkhb3"]
 [ext_resource type="Texture2D" uid="uid://cil58wvq4j2hb" path="res://enemies/enemy_02/enemy_02_die.png" id="4_x2mw6"]
 [ext_resource type="Texture2D" uid="uid://bwq3w4klkdp0m" path="res://enemies/enemy_02/enemy_02_run.png" id="5_v8gr7"]
@@ -98,7 +99,8 @@ size = Vector2(101, 105)
 [node name="Enemy2" type="CharacterBody2D" unique_id=1766807267 groups=["Enemies"]]
 collision_layer = 4
 collision_mask = 256
-script = ExtResource("1_4w621")
+script = ExtResource("1_6hylm")
+data = ExtResource("2_lvaiv")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2095031804]
 texture = ExtResource("2_fkhb3")

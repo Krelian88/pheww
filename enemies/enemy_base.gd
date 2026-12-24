@@ -6,6 +6,7 @@ signal died(points: int) # ← declares the signal
 # SIGNALS END ************************************
 
 # VARIABLES START HERE: ******************************
+@export var data: EnemyData
 var speed: float = 0.0
 var is_entering := false
 var _pause_timer := -1.0 # -1 means not yet initialised
@@ -20,6 +21,11 @@ var points: int = 0
 
 # FUNCTIONS START HERE: ****************************
 func _ready() -> void:
+	health.max_health = data.max_health
+	health.reset() # HealthComponent was ready first, so refill it with the data's max
+	$ContactHitbox.damage = data.contact_damage
+	speed = data.speed
+	points = data.points
 	health.died.connect(_on_died)
 	$Sprite2D.visible = false
 	walk_anim.visible = true

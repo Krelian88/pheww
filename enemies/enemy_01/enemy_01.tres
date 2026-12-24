@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3 uid="uid://c670827ff54hr"]
+
+[ext_resource type="Script" uid="uid://dccth85rwo23o" path="res://enemies/enemy_data.gd" id="1_73vol"]
+
+[resource]
+script = ExtResource("1_73vol")
+display_name = "Enemy 01"
+max_health = 2
+speed = 150.0
+points = 15
+metadata/_custom_type_script = "uid://dccth85rwo23o"
