@@ -1,24 +1,24 @@
-[gd_scene load_steps=4 format=3 uid="uid://bjrwcqs0ljhql"]
+[gd_scene format=3 uid="uid://bjrwcqs0ljhql"]
 
-[ext_resource type="Script" path="res://addons/gdscript2all/script_list.gd" id="1_4jhse"]
-[ext_resource type="Script" path="res://addons/gdscript2all/script_converter_UI.gd" id="1_u6hgb"]
+[ext_resource type="Script" uid="uid://c5apwvxbliapm" path="res://addons/gdscript2all/script_list.gd" id="1_4jhse"]
+[ext_resource type="Script" uid="uid://cyt0hnsocycit" path="res://addons/gdscript2all/script_converter_UI.gd" id="1_u6hgb"]
 
 [sub_resource type="ButtonGroup" id="ButtonGroup_jbrp0"]
 
-[node name="script_converter_plugin" type="SplitContainer"]
+[node name="script_converter_plugin" type="SplitContainer" unique_id=1755521353]
 offset_right = 1152.0
 script = ExtResource("1_u6hgb")
 
-[node name="scripts" type="VBoxContainer" parent="."]
+[node name="scripts" type="VBoxContainer" parent="." unique_id=1622257407]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Title" type="Label" parent="scripts"]
+[node name="Title" type="Label" parent="scripts" unique_id=1061108124]
 layout_mode = 2
 theme_type_variation = &"HeaderLarge"
 text = "Scripts"
 
-[node name="items" type="ItemList" parent="scripts"]
+[node name="items" type="ItemList" parent="scripts" unique_id=1461050166]
 custom_minimum_size = Vector2(50, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -26,53 +26,53 @@ size_flags_vertical = 3
 tooltip_text = "drag & drop scripts or folders from the FileSystem dock here"
 script = ExtResource("1_4jhse")
 
-[node name="Controls" type="VBoxContainer" parent="."]
+[node name="Controls" type="VBoxContainer" parent="." unique_id=646153854]
 layout_mode = 2
 tooltip_text = "generates new scripts in the original script's folder by default"
 theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="Controls"]
+[node name="Title" type="Label" parent="Controls" unique_id=2089151226]
 layout_mode = 2
 theme_type_variation = &"HeaderLarge"
 text = "Controls"
 
-[node name="languages" type="HBoxContainer" parent="Controls"]
+[node name="languages" type="HBoxContainer" parent="Controls" unique_id=882307884]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Label" type="Label" parent="Controls/languages"]
+[node name="Label" type="Label" parent="Controls/languages" unique_id=1383371854]
 layout_mode = 2
 text = "Language Target :"
 
-[node name="ButtonGroup" type="CheckBox" parent="Controls/languages"]
+[node name="ButtonGroup" type="CheckBox" parent="Controls/languages" unique_id=1705732380]
 visible = false
 layout_mode = 2
 button_group = SubResource("ButtonGroup_jbrp0")
 text = "
 "
 
-[node name="Csharp" type="CheckBox" parent="Controls/languages"]
+[node name="Csharp" type="CheckBox" parent="Controls/languages" unique_id=637310875]
 layout_mode = 2
 button_pressed = true
 button_group = SubResource("ButtonGroup_jbrp0")
 text = "C#"
 metadata/transpiler_name = "CSharp"
 
-[node name="Cpp" type="CheckBox" parent="Controls/languages"]
+[node name="Cpp" type="CheckBox" parent="Controls/languages" unique_id=1712383920]
 layout_mode = 2
 button_group = SubResource("ButtonGroup_jbrp0")
 text = "c++
 "
 metadata/transpiler_name = "Cpp"
 
-[node name="output" type="HBoxContainer" parent="Controls"]
+[node name="output" type="HBoxContainer" parent="Controls" unique_id=2053291683]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Controls/output"]
+[node name="Label" type="Label" parent="Controls/output" unique_id=1683833900]
 layout_mode = 2
 text = "Output Folder :"
 
-[node name="Edit" type="TextEdit" parent="Controls/output"]
+[node name="Edit" type="TextEdit" parent="Controls/output" unique_id=1980837704]
 custom_minimum_size = Vector2(350, 0)
 layout_mode = 2
 placeholder_text = "res://CSharp"
@@ -80,25 +80,25 @@ wrap_mode = 1
 autowrap_mode = 1
 scroll_fit_content_height = true
 
-[node name="Convert" type="MarginContainer" parent="Controls"]
+[node name="Convert" type="MarginContainer" parent="Controls" unique_id=1540157793]
 layout_mode = 2
 theme_override_constants/margin_left = 50
 theme_override_constants/margin_right = 50
 
-[node name="Button" type="Button" parent="Controls/Convert"]
+[node name="Button" type="Button" parent="Controls/Convert" unique_id=342507742]
 layout_mode = 2
 text = "Convert"
 
-[node name="logs" type="VBoxContainer" parent="Controls"]
+[node name="logs" type="VBoxContainer" parent="Controls" unique_id=858065541]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="title" type="Label" parent="Controls/logs"]
+[node name="title" type="Label" parent="Controls/logs" unique_id=325491876]
 layout_mode = 2
 theme_type_variation = &"HeaderLarge"
 text = "Execution Logs"
 
-[node name="content" type="RichTextLabel" parent="Controls/logs"]
+[node name="content" type="RichTextLabel" parent="Controls/logs" unique_id=1434564106]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 size_flags_vertical = 3

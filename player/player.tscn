@@ -206,6 +206,7 @@ shape = SubResource("CapsuleShape2D_58ae2")
 tree_root = SubResource("AnimationNodeStateMachine_ivevv")
 anim_player = NodePath("../AnimationPlayer")
 parameters/Idle/blend_position = Vector2(-0.0024330616, 0.98734176)
+parameters/Idle/observer = null
 
 [node name="JumpTimer" type="Timer" parent="." unique_id=933340768]
 
