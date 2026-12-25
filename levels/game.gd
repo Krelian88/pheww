@@ -67,7 +67,7 @@ func _ready() -> void:
 	grenade_icon.visible = false
 	grenade_count_label.visible = false
 
-	GameData.reset() # reset the score at game start (important for Play Again)
+	GameState.reset() # reset the score at game start (important for Play Again)
 	score_label.text = "0"
 
 
@@ -139,15 +139,15 @@ func _on_player_respawn_needed() -> void:
 
 
 func _on_score_earned(points: int) -> void:
-	GameData.score += points
+	GameState.score += points
 	if _score_tween:
 		_score_tween.kill()
 	_score_tween = create_tween()
 	_score_tween.tween_method(
 		func(val: float) -> void: score_label.text = str(int(val)),
 		_displayed_score,
-		float(GameData.score),
+		float(GameState.score),
 		SCORE_ROLL_SPEED,
 	)
-	_score_tween.tween_callback(func() -> void: _displayed_score = float(GameData.score))
+	_score_tween.tween_callback(func() -> void: _displayed_score = float(GameState.score))
 # FUNTIONS END HERE ***************************************

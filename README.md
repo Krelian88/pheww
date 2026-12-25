@@ -45,7 +45,7 @@ script, art and data. Files several features share live in `audio/` and
 | Folder       | Contents                                              |
 | ------------ | ----------------------------------------------------- |
 | `audio/`     | Music (`music/`) and sound effects (`sfx/`)           |
-| `autoloads/` | Global singletons, such as `game_data.gd`             |
+| `autoloads/` | Global singletons, such as `game_state.gd`            |
 | `components/`| Reusable parts: health, hurtbox, hitbox, drops        |
 | `enemies/`   | `enemy_base.gd`, one folder per enemy, and the boss   |
 | `fonts/`     | Fonts                                                 |

@@ -23,7 +23,7 @@ func _ready() -> void:
 	tween.tween_method(
 		func(val: float) -> void: score_label.text = str(int(val)),
 		0.0,
-		float(GameData.score),
+		float(GameState.score),
 		2.5, # 2.5 seconds to count up on win screen — adjust to taste
 	)
 
