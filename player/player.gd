@@ -109,7 +109,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 
 	move_and_slide()
-
+	position.x = clampf(position.x, 20.0, 1060.0) # the boss can push us through the thin side walls
 	# Run animation toggle - only when not dead
 	if not health.is_dead:
 		if velocity != Vector2.ZERO or force_run:
