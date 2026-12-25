@@ -23,6 +23,7 @@ buses/default_bus_layout="uid://b6e6fr77hkeny"
 
 [autoload]
 
+SettingsManager="*uid://dhvhaexrbypcc"
 CRTOverlay="*uid://c5qwpkxg1sflc"
 GameData="*uid://wabaxs4l6g7o"
 GuiTransitions="*uid://lbwvyqfdnu7x"

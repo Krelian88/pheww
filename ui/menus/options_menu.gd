@@ -10,14 +10,6 @@ extends Control
 @onready var toggle_sound: AudioStreamPlayer = %ToggleSfx
 # ONREADY VARIABLES END ************************************************************
 
-# VARIABLES START HERE: ********************************************************
-var config := ConfigFile.new()
-# VARIABLES END ********************************************************
-
-# CONSTANTS START HERE: *******************************************
-const SAVE_PATH := "user://settings.cfg"
-# CONSTANTS END ************************************************************
-
 
 # FUNCTIONS START HERE: ****************************************************
 func _ready() -> void:
@@ -54,40 +46,24 @@ func _ready() -> void:
 
 
 func _load_settings() -> void:
-	config.load(SAVE_PATH)
-
-	var bgm_vol: float = config.get_value("audio", "bgm_volume", 0.0)
-	var sfx_vol: float = config.get_value("audio", "sfx_volume", 0.0)
-	var crt_on: bool = config.get_value("video", "crt_enabled", true)
-
-	bgm_slider.value = bgm_vol
-	sfx_slider.value = sfx_vol
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("BGM"), bgm_vol)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), sfx_vol)
-
-	crt_toggle.button_pressed = crt_on
-	crt_toggle.text = "ON" if crt_on else "OFF"
-	CRTOverlay.get_node("Screen").visible = crt_on
+	bgm_slider.value = SettingsManager.bgm_volume
+	sfx_slider.value = SettingsManager.sfx_volume
+	crt_toggle.button_pressed = SettingsManager.crt_enabled
+	crt_toggle.text = "ON" if SettingsManager.crt_enabled else "OFF"
 
 
 func _on_bgm_changed(value: float) -> void:
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("BGM"), value)
-	config.set_value("audio", "bgm_volume", value)
-	config.save(SAVE_PATH)
+	SettingsManager.bgm_volume = value
 
 
 func _on_sfx_changed(value: float) -> void:
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), value)
-	config.set_value("audio", "sfx_volume", value)
-	config.save(SAVE_PATH)
+	SettingsManager.sfx_volume = value
 
 
 func _on_crt_toggled(button_pressed: bool) -> void:
 	crt_toggle.text = "ON" if button_pressed else "OFF"
 	toggle_sound.play()
-	CRTOverlay.get_node("Screen").visible = button_pressed
-	config.set_value("video", "crt_enabled", button_pressed)
-	config.save(SAVE_PATH)
+	SettingsManager.crt_enabled = button_pressed
 
 
 func _on_hover() -> void:
@@ -108,4 +84,8 @@ func _input(event: InputEvent) -> void:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	elif event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
 		Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
+
+
+func _exit_tree() -> void:
+	SettingsManager.save() # once when the menu closes, not on every slider tick
 # FUNCTIONS END ***********************************************************
