@@ -1,6 +1,6 @@
 # Pheww!
 
-A top-down arena shooter with roguelite progression, made in Godot 4.7.2.
+A top-down arena shooter with roguelite progression, made in Godot 4.8.
 
 You play Jocky Rogers, the technical officer of a ship that crashed on the
 alien planet Verath-5. You start with a scavenged handgun and not much else.
@@ -15,7 +15,7 @@ tree, workbench, save slots) is in progress.
 
 ## Requirements
 
-- Godot 4.7.2, standard build (GDScript)
+- Godot 4.8, standard build (GDScript)
 - Windows 10 or 11
 - Git. GitHub Desktop works fine.
 
