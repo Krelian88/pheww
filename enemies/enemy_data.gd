@@ -6,3 +6,5 @@ extends Resource
 @export var speed: float = 100.0
 @export var points: int = 0
 @export var contact_damage: int = 10
+## Coins dropped on death.
+@export var coins: int = 1

@@ -24,6 +24,7 @@ func _ready() -> void:
 	health.max_health = data.max_health
 	health.reset() # HealthComponent was ready first, so refill it with the data's max
 	$ContactHitbox.damage = data.contact_damage
+	$DropComponent.coins = data.coins
 	speed = data.speed
 	points = data.points
 	health.died.connect(_on_died)

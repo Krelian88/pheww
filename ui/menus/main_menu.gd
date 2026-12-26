@@ -68,6 +68,7 @@ func _on_play_pressed() -> void:
 	select_sound.play()
 	await select_sound.finished
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	GameState.start_new_game()
 	get_tree().change_scene_to_file("res://levels/game.tscn")
 
 

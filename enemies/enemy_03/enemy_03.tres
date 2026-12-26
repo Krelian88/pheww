@@ -8,4 +8,5 @@ display_name = "Enemy 03"
 max_health = 5
 speed = 70.0
 points = 75
+coins = 4
 metadata/_custom_type_script = "uid://dccth85rwo23o"

@@ -7,4 +7,5 @@ script = ExtResource("1_ayh3g")
 display_name = "Enemy 02"
 max_health = 3
 points = 35
+coins = 2
 metadata/_custom_type_script = "uid://dccth85rwo23o"
